@@ -1,11 +1,10 @@
 package backend.bookSharing.http.springdoc;
 
+import static backend.bookSharing.http.springdoc.SpringDocConfiguration.FORBIDDEN_RESPONSE_REF;
+
 import backend.bookSharing.http.AuthorizationEndpoints;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.oas.models.media.Content;
-import io.swagger.v3.oas.models.media.MediaType;
-import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
@@ -67,39 +66,19 @@ public class AuthenticationOpenApiCustomizer implements OpenApiCustomizer {
             case AuthorizationEndpoints.ImposePermission.Authenticated _ -> {
                 operation.addSecurityItem(
                         new SecurityRequirement()
-                                .addList(SpringDocConfiguration.BEARER_SECURITY_SCHEME));
+                                .addList(SpringDocConfiguration.BEARER_SECURITY_SCHEME_REF));
 
                 // add unauthorized response
                 if (operation.getResponses() == null) {
                     operation.setResponses(new ApiResponses());
                 }
 
-                Schema<?> schema = new Schema<>().$ref("#/components/schemas/ProblemDetail");
-
-                MediaType mediaType = new MediaType().schema(schema);
-                Content content = new Content().addMediaType("application/problem+json", mediaType);
-
-                ApiResponse forbiddenResponse =
-                        new ApiResponse()
-                                .description("Account needs bearer authentication")
-                                .content(content);
+                ApiResponse forbiddenResponse = new ApiResponse().$ref(FORBIDDEN_RESPONSE_REF);
 
                 operation
                         .getResponses()
                         .addApiResponse(
                                 String.valueOf(HttpStatus.UNAUTHORIZED.value()), forbiddenResponse);
-
-                // add authorization header as path parameter
-                /*
-                Parameter authorizationHeaderParameter =
-                        new Parameter()
-                                .name("Authorization")
-                                .description("Authorization header")
-                                .in("header")
-                                .schema(new Schema<>().$ref("#/components/headers/Authorization"))
-                                .required(true);
-                operation.addParametersItem(authorizationHeaderParameter);
-                */
             }
             case AuthorizationEndpoints.ImposePermission.PermitAll _ -> {}
         }

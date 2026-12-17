@@ -1,0 +1,876 @@
+openapi: 3.1.0
+info:
+  title: Book lending
+  contact:
+    name: Eduardo Tavares
+    email: eduardodinis3@gmail.com
+  version: "0.5"
+  summary: "API for book lending, one where each user registers its books to share\
+    \ with others nearby"
+servers:
+  - url: http://localhost:8080
+    description: Generated server url
+paths:
+  /users/owned/{ISBN}:
+    post:
+      tags:
+        - user-controller
+      summary: Add book identified by ISBN to list of owned books
+      description: Add book identified by ISBN to list of owned books
+      operationId: addBookOwned
+      parameters:
+        - $ref: "#/components/parameters/ISBN"
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "200":
+          description: OK
+        "400":
+          description: User in question already owns book in question
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Book in question does not exist in the server
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearer: []
+  /users/blacklist/{email}:
+    post:
+      tags:
+        - user-controller
+      summary: Block blacklist email from the API
+      description: Block blacklist email from the API
+      operationId: addBlacklist
+      parameters:
+        - name: email
+          in: path
+          description: user email
+          required: true
+          schema:
+            type: string
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "200":
+          description: OK
+        "404":
+          description: User in question does not exist
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: "Account needs to have the role: ROLE_ADMIN"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearer: []
+  /userAuth/login:
+    post:
+      tags:
+        - user-authentication-controller
+      operationId: login
+      requestBody:
+        description: information necessary to login
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserLogin"
+        required: true
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "201":
+          description: login token
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LoginToken"
+        "404":
+          description: User does not exist
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: User or password invalid
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /userAuth/createUser:
+    post:
+      tags:
+        - user-authentication-controller
+      operationId: createUser
+      requestBody:
+        description: information necessary to create user
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCreation"
+        required: true
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "201":
+          description: login token
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LoginToken"
+        "400":
+          description: Email already attached to one user
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /books/{ISBN}:
+    post:
+      tags:
+        - book-controller
+      summary: |-
+        todo: to remove, service should check and add the book to the database by itself whenever specifically requested
+         Add a book to the system so it can be recognized, by giving an id and letting the server check if it exists
+      description: |-
+        todo: to remove, service should check and add the book to the database by itself whenever specifically requested
+         Add a book to the system so it can be recognized, by giving an id and letting the server check if it exists
+      operationId: postBook
+      parameters:
+        - $ref: "#/components/parameters/ISBN"
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "201":
+          description: Added book
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookDto"
+        "400":
+          description: Was given an ISBN identifier already in database
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Book was not found to exist from given ISBN
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearer: []
+  /books/request:
+    post:
+      tags:
+        - book-controller
+      operationId: requestBook
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestCreation"
+        required: true
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "200":
+          description: OK
+        "400":
+          description: |-
+            Target user does not own book;
+                Current book from user was already requested;
+                Requesting book from self is not allowed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearer: []
+  /books/lend:
+    post:
+      tags:
+        - book-controller
+      operationId: lendBook
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LendCreation"
+        required: true
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "200":
+          description: OK
+        "404":
+          description: |-
+            Identified request does not exist;
+                A book can only be lent if it is not being currently lent to another
+
+             Note: this is more restrictive than database model, which allows for multiple lends of the same book.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearer: []
+  /users/ownedBy/{userId}:
+    get:
+      tags:
+        - user-controller
+      summary: Get list of books owned by a user
+      description: Get list of books owned by a user
+      operationId: booksOwned
+      parameters:
+        - name: userId
+          in: path
+          description: id of user in question
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: page
+          in: query
+          description: page number. First is 0
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: ETag
+          in: header
+          description: Shallow tag
+          required: false
+          schema:
+            type: string
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "200":
+          description: list of owned books
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ListedDataBookDto"
+        "404":
+          description: User in question does not exist
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "304":
+          description: Content not modified
+  /users/ownedBy/{userId}/requests/{bookId}:
+    get:
+      tags:
+        - user-controller
+      summary: Gets requests of book owned by user
+      description: Gets requests of book owned by user
+      operationId: bookRequests
+      parameters:
+        - name: userId
+          in: path
+          description: id of user that owns the book
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: bookId
+          in: path
+          description: id of owned book
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: page
+          in: query
+          description: pagination parameter. First page is 0
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: ETag
+          in: header
+          description: Shallow tag
+          required: false
+          schema:
+            type: string
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "200":
+          description: list of requests
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ListedDataRequestsOfOwnership"
+        "400":
+          description: Book in question is not owned by user in question
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "304":
+          description: Content not modified
+  /books/owners/{ISBN}:
+    get:
+      tags:
+        - book-controller
+      summary: Get owners of a specific book
+      description: Get owners of a specific book
+      operationId: getBookOwners
+      parameters:
+        - $ref: "#/components/parameters/ISBN"
+        - name: page
+          in: query
+          description: "page number, starts at 0"
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: ETag
+          in: header
+          description: Shallow tag
+          required: false
+          schema:
+            type: string
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "200":
+          description: list of books
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ListedDataUserDto"
+        "404":
+          description: Book does not exist on database
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          $ref: "#/components/responses/Forbidden"
+        "304":
+          description: Content not modified
+      security:
+        - bearer: []
+  /books/:
+    get:
+      tags:
+        - book-controller
+      summary: General list book search by segments
+      description: General list book search by segments
+      operationId: getBooks
+      parameters:
+        - name: page
+          in: query
+          description: optional parameter (defaulted to 0) to indicate the page
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: ETag
+          in: header
+          description: Shallow tag
+          required: false
+          schema:
+            type: string
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "200":
+          description: list of books
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ListedDataBookDto"
+        "304":
+          description: Content not modified
+  /userAuth/logout:
+    delete:
+      tags:
+        - user-authentication-controller
+      operationId: logout
+      responses:
+        "422":
+          description: Problem Detail with message specific to the parameter violations
+            detected from the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ValidationProblemDetail"
+        "500":
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearer: []
+components:
+  schemas:
+    IsbnSchema:
+      oneOf:
+        - type: string
+          format: ISBN10
+          description: ISBN 10 string. Should respect checksum
+          maxLength: 10
+          minLength: 10
+          pattern: "^([0-9]{9})([0-9X]{1}$)"
+        - type: string
+          format: ISBN13
+          description: ISBN 13 string. Should respect checksum
+          maxLength: 13
+          minLength: 13
+          pattern: "^([0-9]{13})$"
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    ValidationProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+        properties:
+          type: object
+          additionalProperties: {}
+        validationIssues:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldError"
+      required:
+        - status
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+        properties:
+          type: object
+          additionalProperties: {}
+      required:
+        - status
+    UserLogin:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+    LoginToken:
+      type: object
+      description: Information necessary to authenticate
+      properties:
+        token:
+          type: string
+          description: the bearer token
+      required:
+        - token
+    UserCreation:
+      type: object
+      description: data class with information necessary to create user
+      properties:
+        email:
+          type: string
+          description: "email to be associated to user, cannot be in use for another\
+            \ account at the same time"
+        password:
+          type: string
+          description: clear password to use on login
+          maxLength: 2147483647
+          minLength: 8
+          pattern: ".*(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-z0-9A-Z]).*"
+        x:
+          type: number
+          format: double
+          description: x coordinate of user location
+          maximum: 180
+          minimum: -180
+        "y":
+          type: number
+          format: double
+          description: y coordinate of user location
+          maximum: 90
+          minimum: -90
+      required:
+        - email
+        - password
+        - x
+        - "y"
+    BookDto:
+      type: object
+      description: Information about a book
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: unique identifier for the book.
+        isbn10:
+          type: string
+          description: book's ISBN 10.
+        isbn13:
+          type: string
+          description: book's ISBN 13.
+        title:
+          type: string
+          description: The book's title
+        language:
+          type: string
+          description: language the book is written on
+          enum:
+            - English
+            - Portuguese
+            - Spanish
+            - French
+            - German
+            - Russian
+            - Japanese
+            - Italian
+            - Hebrew
+            - Hungarian
+            - Danish
+      required:
+        - id
+        - isbn13
+        - language
+        - title
+    RequestCreation:
+      type: object
+      properties:
+        isbn:
+          type: string
+          $schema: IsbnSchema
+          description: "book identifier, either 10 or 13 numbers. Should also respect\
+            \ checksum"
+        ownerEmail:
+          type: string
+          description: unique identifier of book's owner
+        timeInDays:
+          type: integer
+          format: int32
+          description: Duration of request
+          minimum: 1
+      required:
+        - isbn
+        - ownerEmail
+        - timeInDays
+    LendCreation:
+      type: object
+      properties:
+        isbn:
+          type: string
+          $schema: IsbnSchema
+          description: "book identifier, either 10 or 13 numbers"
+        receiverEmail:
+          type: string
+          description: unique identifier of book's requester
+          minLength: 1
+      required:
+        - isbn
+        - receiverEmail
+    ListedDataBookDto:
+      type: object
+      description: "Listed data, possibly not complete."
+      properties:
+        data:
+          type: array
+          description: This slice of the data
+          items:
+            $ref: "#/components/schemas/BookDto"
+        hasNextPage:
+          type: boolean
+          description: has more data to retrieve
+        hasPreviousPage:
+          type: boolean
+        totalPages:
+          type: integer
+          format: int32
+      required:
+        - data
+        - hasNextPage
+        - hasPreviousPage
+        - totalPages
+    ListedDataRequestsOfOwnership:
+      type: object
+      description: "Listed data, possibly not complete."
+      properties:
+        data:
+          type: array
+          description: This slice of the data
+          items:
+            $ref: "#/components/schemas/RequestsOfOwnership"
+        hasNextPage:
+          type: boolean
+          description: has more data to retrieve
+        hasPreviousPage:
+          type: boolean
+        totalPages:
+          type: integer
+          format: int32
+      required:
+        - data
+        - hasNextPage
+        - hasPreviousPage
+        - totalPages
+    RequestsOfOwnership:
+      type: object
+      description: Information about requests of specific user's owned book
+      properties:
+        requester:
+          $ref: "#/components/schemas/UserDto"
+          description: ""
+        date:
+          type: string
+          format: date-time
+          description: date request was first made
+        requestDuration:
+          type: integer
+          format: int32
+          description: duration of request in days
+          exclusiveMinimum: 0
+      required:
+        - date
+        - requestDuration
+        - requester
+    UserDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: unique identifier for the user
+        email:
+          type: string
+          description: user's email/username
+        x:
+          type: number
+          format: double
+          description: user's x coordinate
+        "y":
+          type: number
+          format: double
+          description: user's y coordinate
+      required:
+        - email
+        - id
+        - x
+        - "y"
+    ListedDataUserDto:
+      type: object
+      description: "Listed data, possibly not complete."
+      properties:
+        data:
+          type: array
+          description: This slice of the data
+          items:
+            $ref: "#/components/schemas/UserDto"
+        hasNextPage:
+          type: boolean
+          description: has more data to retrieve
+        hasPreviousPage:
+          type: boolean
+        totalPages:
+          type: integer
+          format: int32
+      required:
+        - data
+        - hasNextPage
+        - hasPreviousPage
+        - totalPages
+  responses:
+    Forbidden:
+      description: Account needs bearer authentication
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+  parameters:
+    ISBN:
+      name: ISBN
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/IsbnSchema"
+  securitySchemes:
+    bearer:
+      type: http
+      name: Authorization
+      in: header
+      scheme: bearer

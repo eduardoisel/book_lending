@@ -88,7 +88,6 @@ public class BookController {
      *
      * @param ISBN ISBN to identify book
      * @return Added book
-     * @throws BookAdditionError If given ISBN is in use or not able to be confirmed as an existing book
      */
     @PostMapping("/{ISBN}")
     @ResponseStatus(HttpStatus.CREATED)

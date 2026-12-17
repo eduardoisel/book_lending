@@ -7,7 +7,7 @@ import org.hibernate.validator.constraints.ISBN;
 /**
  * Information about a book
  * @param id unique identifier for the book.
- * @param isbn10 book's ISBN 10. May be null
+ * @param isbn10 book's ISBN 10.
  * @param isbn13 book's ISBN 13.
  * @param title The book's title
  * @param language language the book is written on

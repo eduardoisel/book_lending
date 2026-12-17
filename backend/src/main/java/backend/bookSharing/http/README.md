@@ -6,6 +6,7 @@
 └── 📁controller
 └── 📁data
 └── 📁returns
+└── 📁springdoc
 ```
 
 The folders data and returns contain data classes received and returned through the http body, respectively.
@@ -14,6 +15,9 @@ The controller folder contains the app's spring controllers.
 
 The authentication folder contains an authentication filter and an authentication entry point for bearer authentication.
 These are used on SecurityConfiguration, the class that defines which API endpoints need to be authenticated.
+
+The springDoc folder entails is responsible for completing the openApi generation, as some things are not translated 
+by default, such as authentication and authorization responses, among others. 
 
 ## Data validation
 
@@ -62,26 +66,37 @@ Possibly to be used on all expected service exceptions.
 
 # SpringDocs
 
-All springDoes specific logic is to be placed on the [springdoc](./springdoc) folder.
-
-## Customizers used
-
-### Security exception
+## Security exception
 
 Security annotations such as PreAuthorize will launch an exception but not be automatically caught without help.
 A personal class was used to detect the PreAuthorize annotation specifically.
 
-### Service Exception handler customizer
+## Service Exception handler customizer
 
 The [service exceptions handler](#service-exceptions-handling) also needs the
 [Service exception handler](./springdoc/ExceptionOperationCustomizer.java), this is due to the service exceptions having varied
 http status and only exceptionHandlers with @ResponseStatus are automatically documented
 
-### Required authorization
+## Required authorization
 
 Spring security authorization control is not automatic, nor it seems possible to access the information for an endpoint
 related to its necessary authentication. To circumvent this issue, data classes were created and stored in
 [the project's code](./AuthorizationEndpoints.java) so it can be used easily by spring security and springDoc at the same time.
+
+## ISBN handling
+
+This api accepts an ISBN parameter, which can be of length 10 or 13. This ISBN ought to be marked with its special 
+format, one not specified by the openApi standard (used to denote the need of checking the checksum), along with making 
+use of oneOf due to the 2 possible types of input. Hibernate already provides an ISBN annotation to check the validity,
+one must make springDoc recognize it.
+
+### Using ISBN as path parameter
+
+When simply using a path parameter to carry an ISBN, and letting it point to the ISBN schema, 
+this can make tools (seen Swagger requests, JavaScript frontend) assume the parameter should be prefixed with the text 
+<mark>ISBN,</mark>. To avoid this, one can either copy the schema every time instead of referencing it, or reference
+a parameter component instead, which will be pointing at the original ISBN schema. Due to the nature of the parameter 
+component, the reference will mark the origin of the parameter (query, path, header).
 
 # Caching (NOT HTTP cache)
 
