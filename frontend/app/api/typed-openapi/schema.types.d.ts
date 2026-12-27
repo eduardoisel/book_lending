@@ -1,7 +1,8 @@
 
   export namespace Schemas {
     // <Schemas>
-  export type FieldError = Partial<{ field: string, message: string }>
+  export type IsbnSchema = (string | string)
+export type FieldError = Partial<{ field: string, message: string }>
 export type ValidationProblemDetail = { type?: string, title?: string, status: number, detail?: string, instance?: string, properties?: Record<string, unknown>, validationIssues?: Array<FieldError> }
 export type ProblemDetail = { type?: string, title?: string, status: number, detail?: string, instance?: string, properties?: Record<string, unknown> }
 export type UserLogin = { email: string, password: string }
@@ -36,10 +37,30 @@ export type UserCreation = {
   y: number;
 }
 /**
- * Since this service is about physical books, it assumes the existence of the ISBN. It may have ISBN 10 and has
- *  ISBN 13.
+ * Information about a book
  */
-export type Book = Partial<{ id: number, isbnTen: string, isbnThirteen: string, title: string, language: ("English" | "Portuguese" | "Spanish" | "French" | "German" | "Russian" | "Japanese" | "Italian" | "Hebrew" | "Hungarian" | "Danish") }>
+export type BookDto = {
+  /**
+   * unique identifier for the book.
+   */
+  id: number;
+  /**
+   * book's ISBN 10.
+   */
+  isbn10?: string;
+  /**
+   * book's ISBN 13.
+   */
+  isbn13: string;
+  /**
+   * The book's title
+   */
+  title: string;
+  /**
+   * language the book is written on
+   */
+  language: ("English" | "Portuguese" | "Spanish" | "French" | "German" | "Russian" | "Japanese" | "Italian" | "Hebrew" | "Hungarian" | "Danish");
+}
 export type RequestCreation = {
   /**
    * book identifier, either 10 or 13 numbers. Should also respect checksum
@@ -67,11 +88,11 @@ export type LendCreation = {
 /**
  * Listed data, possibly not complete.
  */
-export type ListedDataBook = {
+export type ListedDataBookDto = {
   /**
    * This slice of the data
    */
-  data: Array<Book>;
+  data: Array<BookDto>;
   /**
    * has more data to retrieve
    */
@@ -79,19 +100,46 @@ export type ListedDataBook = {
   hasPreviousPage: boolean;
   totalPages: number;
 }
-export type OwnedId = Partial<{ userId: number, bookId: number }>
-export type RequestId = Partial<{ requested: OwnedId, userId: number }>
-export type User = { id?: number, email?: string, isAdmin?: boolean, enabled: boolean }
-export type Owned = Partial<{ id: OwnedId, user: User, book: Book }>
-export type Request = Partial<{ requestId: RequestId, owned: Owned, date: string, duration: number }>
+export type UserDto = {
+  /**
+   * unique identifier for the user
+   */
+  id: number;
+  /**
+   * user's email/username
+   */
+  email: string;
+  /**
+   * user's x coordinate
+   */
+  x: number;
+  /**
+   * user's y coordinate
+   */
+  y: number;
+}
+/**
+ * Information about requests of specific user's owned book
+ */
+export type RequestsOfOwnership = {
+  requester: UserDto;
+  /**
+   * date request was first made
+   */
+  date: string;
+  /**
+   * duration of request in days
+   */
+  requestDuration: number;
+}
 /**
  * Listed data, possibly not complete.
  */
-export type ListedDataRequest = {
+export type ListedDataRequestsOfOwnership = {
   /**
    * This slice of the data
    */
-  data: Array<Request>;
+  data: Array<RequestsOfOwnership>;
   /**
    * has more data to retrieve
    */
@@ -102,11 +150,11 @@ export type ListedDataRequest = {
 /**
  * Listed data, possibly not complete.
  */
-export type ListedDataUser = {
+export type ListedDataUserDto = {
   /**
    * This slice of the data
    */
-  data: Array<User>;
+  data: Array<UserDto>;
   /**
    * has more data to retrieve
    */
@@ -131,12 +179,7 @@ export type post_AddBookOwned = {
       responseFormat: "json",
       parameters: {
             
-        path:  {
-  /**
-   * ISBN string, either ISBN 10 or 13. Should also respect ISBN checksum
-   */
-  ISBN: string;
-},
+        path:  { ISBN: Schemas.IsbnSchema },
         
         
         
@@ -224,17 +267,12 @@ export type post_PostBook = {
       responseFormat: "json",
       parameters: {
             
-        path:  {
-  /**
-   * ISBN string, either ISBN 10 or 13. Should also respect ISBN checksum
-   */
-  ISBN: string;
-},
+        path:  { ISBN: Schemas.IsbnSchema },
         
         
         
           }
-      responses: {201: Schemas.Book,
+      responses: {201: Schemas.BookDto,
 400: Schemas.ProblemDetail,
 401: Schemas.ProblemDetail,
 404: Schemas.ProblemDetail,
@@ -298,7 +336,7 @@ export type get_BooksOwned = {
         
         
           }
-      responses: {200: Schemas.ListedDataBook,
+      responses: {200: Schemas.ListedDataBookDto,
 304: unknown,
 404: Schemas.ProblemDetail,
 422: Schemas.ValidationProblemDetail,
@@ -321,7 +359,7 @@ export type get_BookRequests = {
         
         
           }
-      responses: {200: Schemas.ListedDataRequest,
+      responses: {200: Schemas.ListedDataRequestsOfOwnership,
 304: unknown,
 400: Schemas.ProblemDetail,
 422: Schemas.ValidationProblemDetail,
@@ -339,17 +377,12 @@ export type get_GetBookOwners = {
       responseFormat: "json",
       parameters: {
             query?:  Partial<{ page: number }>,
-        path:  {
-  /**
-   * ISBN string, either ISBN 10 or 13. Should also respect ISBN checksum
-   */
-  ISBN: string;
-},
+        path:  { ISBN: Schemas.IsbnSchema },
         header?:  Partial<{ ETag: string }>,
         
         
           }
-      responses: {200: Schemas.ListedDataUser,
+      responses: {200: Schemas.ListedDataUserDto,
 304: unknown,
 401: Schemas.ProblemDetail,
 404: Schemas.ProblemDetail,
@@ -373,7 +406,7 @@ export type get_GetBooks = {
         
         
           }
-      responses: {200: Schemas.ListedDataBook,
+      responses: {200: Schemas.ListedDataBookDto,
 304: unknown,
 422: Schemas.ValidationProblemDetail,
 500: Schemas.ProblemDetail,

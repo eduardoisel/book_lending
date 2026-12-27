@@ -23,8 +23,8 @@ type PageInfo = {
 
 //https://github.com/AdeleD/react-paginate/blob/master/react_components/PaginationBoxView.js#L527
 export function Paging({onClick, currentPage, data, pageCount}: PageInfo): React.JSX.Element{
+  // <Link to={"Hello"}> AAAAA</Link> test link
   return <div id="paging">
-    <Link to={"Hello"}> AAAAA</Link>
     <ul children={data}></ul>
       <div id="container">
         <ReactPaginate

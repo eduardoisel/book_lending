@@ -4,6 +4,9 @@ import type * as __TypedOpenapi from "./schema.types.js";
   import { z } from "zod";
 
 // <Schemas>
+export type IsbnSchema = __TypedOpenapi.Schemas.IsbnSchema;
+export const IsbnSchema = z.union([z.string().min(10).max(10).regex(new RegExp("^([0-9]{9})([0-9X]{1}$)")), z.string().min(13).max(13).regex(new RegExp("^([0-9]{13})$"))]).refine((data) => [z.string().min(10).max(10).regex(new RegExp("^([0-9]{9})([0-9X]{1}$)")).safeParse(data).success, z.string().min(13).max(13).regex(new RegExp("^([0-9]{13})$")).safeParse(data).success].filter(Boolean).length === 1, { message: "oneOf" });
+
 export type FieldError = __TypedOpenapi.Schemas.FieldError;
 export const FieldError = z.strictObject({ field: z.string(), message: z.string() }).partial();
 
@@ -22,38 +25,29 @@ export const LoginToken = z.strictObject({ token: z.string() });
 export type UserCreation = __TypedOpenapi.Schemas.UserCreation;
 export const UserCreation = z.strictObject({ email: z.string(), password: z.string().min(8).max(2147483647).regex(new RegExp(".*(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-z0-9A-Z]).*")), x: z.number().min(-180).max(180), y: z.number().min(-90).max(90) });
 
-export type Book = __TypedOpenapi.Schemas.Book;
-export const Book = z.strictObject({ id: z.number().int(), isbnTen: z.string(), isbnThirteen: z.string(), title: z.string(), language: z.enum(["English", "Portuguese", "Spanish", "French", "German", "Russian", "Japanese", "Italian", "Hebrew", "Hungarian", "Danish"]) }).partial();
+export type BookDto = __TypedOpenapi.Schemas.BookDto;
+export const BookDto = z.strictObject({ id: z.number().int(), isbn10: z.string().optional(), isbn13: z.string(), title: z.string(), language: z.enum(["English", "Portuguese", "Spanish", "French", "German", "Russian", "Japanese", "Italian", "Hebrew", "Hungarian", "Danish"]) });
 
 export type RequestCreation = __TypedOpenapi.Schemas.RequestCreation;
-export const RequestCreation = z.strictObject({ isbn: z.string().min(10).max(13).regex(new RegExp("^([0-9]{9}|[0-9]{12})([0-9x-xX-X]{1}$)")), ownerEmail: z.string(), timeInDays: z.number().int().min(1) });
+export const RequestCreation = z.strictObject({ isbn: z.string(), ownerEmail: z.string(), timeInDays: z.number().int().min(1) });
 
 export type LendCreation = __TypedOpenapi.Schemas.LendCreation;
-export const LendCreation = z.strictObject({ isbn: z.string().min(10).max(13).regex(new RegExp("^([0-9]{9}|[0-9]{12})([0-9x-xX-X]{1}$)")), receiverEmail: z.string().min(1) });
+export const LendCreation = z.strictObject({ isbn: z.string(), receiverEmail: z.string().min(1) });
 
-export type ListedDataBook = __TypedOpenapi.Schemas.ListedDataBook;
-export const ListedDataBook = z.strictObject({ data: z.array(Book), hasNextPage: z.boolean(), hasPreviousPage: z.boolean(), totalPages: z.number().int() });
+export type ListedDataBookDto = __TypedOpenapi.Schemas.ListedDataBookDto;
+export const ListedDataBookDto = z.strictObject({ data: z.array(BookDto), hasNextPage: z.boolean(), hasPreviousPage: z.boolean(), totalPages: z.number().int() });
 
-export type OwnedId = __TypedOpenapi.Schemas.OwnedId;
-export const OwnedId = z.strictObject({ userId: z.number().int(), bookId: z.number().int() }).partial();
+export type UserDto = __TypedOpenapi.Schemas.UserDto;
+export const UserDto = z.strictObject({ id: z.number().int(), email: z.string(), x: z.number(), y: z.number() });
 
-export type RequestId = __TypedOpenapi.Schemas.RequestId;
-export const RequestId = z.strictObject({ requested: OwnedId, userId: z.number().int() }).partial();
+export type RequestsOfOwnership = __TypedOpenapi.Schemas.RequestsOfOwnership;
+export const RequestsOfOwnership = z.strictObject({ requester: UserDto, date: z.iso.datetime(), requestDuration: z.number().int().gt(0) });
 
-export type User = __TypedOpenapi.Schemas.User;
-export const User = z.strictObject({ id: z.number().int().optional(), email: z.string().min(0).max(70).optional(), isAdmin: z.boolean().optional(), enabled: z.boolean() });
+export type ListedDataRequestsOfOwnership = __TypedOpenapi.Schemas.ListedDataRequestsOfOwnership;
+export const ListedDataRequestsOfOwnership = z.strictObject({ data: z.array(RequestsOfOwnership), hasNextPage: z.boolean(), hasPreviousPage: z.boolean(), totalPages: z.number().int() });
 
-export type Owned = __TypedOpenapi.Schemas.Owned;
-export const Owned = z.strictObject({ id: OwnedId, user: User, book: Book }).partial();
-
-export type Request = __TypedOpenapi.Schemas.Request;
-export const Request = z.strictObject({ requestId: RequestId, owned: Owned, date: z.iso.datetime(), duration: z.number().int() }).partial();
-
-export type ListedDataRequest = __TypedOpenapi.Schemas.ListedDataRequest;
-export const ListedDataRequest = z.strictObject({ data: z.array(Request), hasNextPage: z.boolean(), hasPreviousPage: z.boolean(), totalPages: z.number().int() });
-
-export type ListedDataUser = __TypedOpenapi.Schemas.ListedDataUser;
-export const ListedDataUser = z.strictObject({ data: z.array(User), hasNextPage: z.boolean(), hasPreviousPage: z.boolean(), totalPages: z.number().int() });
+export type ListedDataUserDto = __TypedOpenapi.Schemas.ListedDataUserDto;
+export const ListedDataUserDto = z.strictObject({ data: z.array(UserDto), hasNextPage: z.boolean(), hasPreviousPage: z.boolean(), totalPages: z.number().int() });
 
 // </Schemas>
 
@@ -64,7 +58,7 @@ export const post_AddBookOwned = {
   path: z.literal("/users/owned/{ISBN}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ ISBN: z.string().min(10).max(13).regex(new RegExp("^([0-9]{9}|[0-9]{12})([0-9x-xX-X]{1}$)")) }) },
+  parameters: { path: z.strictObject({ ISBN: IsbnSchema }) },
   responses: { 200: z.unknown(), 400: ProblemDetail, 401: ProblemDetail, 404: ProblemDetail, 422: ValidationProblemDetail, 500: ProblemDetail },
 };
 
@@ -104,8 +98,8 @@ export const post_PostBook = {
   path: z.literal("/books/{ISBN}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ ISBN: z.string().min(10).max(13).regex(new RegExp("^([0-9]{9}|[0-9]{12})([0-9x-xX-X]{1}$)")) }) },
-  responses: { 201: Book, 400: ProblemDetail, 401: ProblemDetail, 404: ProblemDetail, 422: ValidationProblemDetail, 500: ProblemDetail },
+  parameters: { path: z.strictObject({ ISBN: IsbnSchema }) },
+  responses: { 201: BookDto, 400: ProblemDetail, 401: ProblemDetail, 404: ProblemDetail, 422: ValidationProblemDetail, 500: ProblemDetail },
 };
 
 export type post_RequestBook = __TypedOpenapi.Endpoints.post_RequestBook;
@@ -135,7 +129,7 @@ export const get_BooksOwned = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { query: z.strictObject({ page: z.coerce.number().int().default(0) }).partial().optional(), path: z.strictObject({ userId: z.coerce.number().int() }), header: z.strictObject({ ETag: z.string() }).partial().optional() },
-  responses: { 200: ListedDataBook, 304: z.unknown(), 404: ProblemDetail, 422: ValidationProblemDetail, 500: ProblemDetail },
+  responses: { 200: ListedDataBookDto, 304: z.unknown(), 404: ProblemDetail, 422: ValidationProblemDetail, 500: ProblemDetail },
 };
 
 export type get_BookRequests = __TypedOpenapi.Endpoints.get_BookRequests;
@@ -145,7 +139,7 @@ export const get_BookRequests = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { query: z.strictObject({ page: z.coerce.number().int().default(0) }).partial().optional(), path: z.strictObject({ userId: z.coerce.number().int(), bookId: z.coerce.number().int() }), header: z.strictObject({ ETag: z.string() }).partial().optional() },
-  responses: { 200: ListedDataRequest, 304: z.unknown(), 400: ProblemDetail, 422: ValidationProblemDetail, 500: ProblemDetail },
+  responses: { 200: ListedDataRequestsOfOwnership, 304: z.unknown(), 400: ProblemDetail, 422: ValidationProblemDetail, 500: ProblemDetail },
 };
 
 export type get_GetBookOwners = __TypedOpenapi.Endpoints.get_GetBookOwners;
@@ -154,8 +148,8 @@ export const get_GetBookOwners = {
   path: z.literal("/books/owners/{ISBN}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { query: z.strictObject({ page: z.coerce.number().int().default(0) }).partial().optional(), path: z.strictObject({ ISBN: z.string().min(10).max(13).regex(new RegExp("^([0-9]{9}|[0-9]{12})([0-9x-xX-X]{1}$)")) }), header: z.strictObject({ ETag: z.string() }).partial().optional() },
-  responses: { 200: ListedDataUser, 304: z.unknown(), 401: ProblemDetail, 404: ProblemDetail, 422: ValidationProblemDetail, 500: ProblemDetail },
+  parameters: { query: z.strictObject({ page: z.coerce.number().int().default(0) }).partial().optional(), path: z.strictObject({ ISBN: IsbnSchema }), header: z.strictObject({ ETag: z.string() }).partial().optional() },
+  responses: { 200: ListedDataUserDto, 304: z.unknown(), 401: ProblemDetail, 404: ProblemDetail, 422: ValidationProblemDetail, 500: ProblemDetail },
 };
 
 export type get_GetBooks = __TypedOpenapi.Endpoints.get_GetBooks;
@@ -165,7 +159,7 @@ export const get_GetBooks = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { query: z.strictObject({ page: z.coerce.number().int().default(0) }).partial().optional(), header: z.strictObject({ ETag: z.string() }).partial().optional() },
-  responses: { 200: ListedDataBook, 304: z.unknown(), 422: ValidationProblemDetail, 500: ProblemDetail },
+  responses: { 200: ListedDataBookDto, 304: z.unknown(), 422: ValidationProblemDetail, 500: ProblemDetail },
 };
 
 export type delete_Logout = __TypedOpenapi.Endpoints.delete_Logout;

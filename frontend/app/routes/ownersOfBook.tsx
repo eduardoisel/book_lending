@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams, type URLSearchParamsInit } from 'react-router';
 import {zodBookOwners, getBookOwners} from '../api/requests';
 import { ZodError } from 'zod';
 import { useFormStatus } from 'react-dom';
 import { Paging } from '~/components/Paging';
-import { BookOwners } from '~/components/bookOwnersForm';
+import { BookOwners, type Input } from '~/components/bookOwnersForm';
 import type { Schemas } from '~/api/typed-openapi/schema.types';
+import type { ValidationData } from '@rjsf/utils';
 
 /*
 type Input = {
@@ -15,7 +16,7 @@ type Input = {
 */
 
 
-type DataOrError = {type: 'error'; error: string} | {type: 'success'; data: Schemas.ListedDataUser};
+type DataOrError = {type: 'error'; error: string} | {type: 'success'; data: Schemas.ListedDataUserDto};
 
 /**
  * @returns React gui object, provides paging for owners of specified book. 
@@ -30,6 +31,7 @@ export default function OwnersOfBook() {
     // may need offset by 1, backend starts at 0 and frontend at 1?
     const page = searchParams.get("page") !== undefined ? Number(searchParams.get("page")) : 0;
 
+    /*
     const isbnValidate = BookOwners.isbnValidation(isbn);
     if(isbnValidate !== undefined){
         return <div>
@@ -37,13 +39,18 @@ export default function OwnersOfBook() {
             <BookOwners.OwnersOfBookForm/>
         </div>
     }
+    */
 
     const [resp, setResp] = useState<DataOrError | null>(null);
+
+    const formError = useRef<ValidationData<Input>>(null);
+
+    const form = BookOwners.OwnersOfBookForm({ISBN: isbn}, formError)//<BookOwners.OwnersOfBookForm ISBN={isbn} />
 
     //necessary for api call
     //https://medium.com/@vinaykumarbr07/debouncing-api-calls-in-react-with-useeffect-and-abortcontroller-d60a16716c7f
     useEffect(() => {
-        const controller = new AbortController();
+        const controller = new AbortController(); console.log("On use effect")
 
         async function fetchData() {
             try {
@@ -60,7 +67,7 @@ export default function OwnersOfBook() {
                 }
 
             } catch (error) {
-                console.error('Error during book owner search:');
+                console.error('Error during book owner search; ', error);
                 if (error instanceof ZodError) {
                     console.error('Zod validation error; SHOULD NOT HAPPEN. Value: ', error);
                     setResp(  {type: 'error' , error: "Zod error. Bad"} );
@@ -83,31 +90,28 @@ export default function OwnersOfBook() {
             }
         }
 
-        fetchData();
+        if(formError?.current?.errors.length === 0){
+            fetchData();
+        }
 
         return () => controller.abort(); // cancel on unmount or re-run
     }, [searchParams]); //also having params causes 2 requests?
 
+    const content = resp === null 
+        ? <p>Loading</p> 
+        : resp.type === 'error' 
+            ? <p>{resp.error}</p> 
+            : <Paging 
+                onClick={ (page) => {setSearchParams(prev => {prev.set("page", `${page}`); return prev;}); console.log("Clicked")} }
+                currentPage={page}
+                pageCount={resp.data.totalPages}
+                data={resp.data && resp.data.data.map((owner) => <li key={owner.id}>{owner.email}</li>)}/>
+    
+    return(
+        <div>
+            {form}
+            {formError?.current?.errors.length === 0 ? content : <p>Invalid inputs</p>}
+        </div>
+    );
 
-
-
-    if(resp === null){
-        return <div>Loading</div>
-    } else if(resp.type === 'error'){
-        return <div> <BookOwners.OwnersOfBookForm/> <p>{resp.error}</p></div>
-    }
-    else{
-        return (
-            <div>
-                <BookOwners.OwnersOfBookForm/>
-
-                <Paging 
-                    onClick={ (page) => {setSearchParams(prev => {prev.set("page", `${page}`); return prev;}); console.log("Clicked")} }
-                    currentPage={page}
-                    pageCount={resp.data.totalPages}
-                    data={resp.data && resp.data.data.map((owner) => <li key={owner.id}>{owner.email}</li>)}/>
-            
-            </div>);
-        
-    }
 }

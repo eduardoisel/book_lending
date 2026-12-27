@@ -15,5 +15,10 @@ body {
 }
 
 .error-message {
-  color: var(--red)
+  color: red
+}
+
+.rjsf-errors {
+  color: red;               /* Changes text color */
+  background-color: yellow; /* Changes background color */
 }
