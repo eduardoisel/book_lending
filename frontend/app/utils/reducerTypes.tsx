@@ -2,34 +2,38 @@
  * Transforms every end property into being of type string (can be undefined)
  */
 export type ObjectToString<O extends object> = {
-    [K in keyof O]: O[K] extends object?
-        ObjectToString<O[K]>  :
-        string | undefined
-    };
+ [K in keyof O]: O[K] extends object ? ObjectToString<O[K]> : string | undefined;
+};
 
 /**
- * 
+ *
  */
 export type PropertyPathAndType<T extends Record<string, string>> = {
-        [K in keyof T]: T[K] extends object
-            ? PropertyPathAndType<T[K]>
-            : { propertyName: K, inputValue: T[K]};
-      }[keyof T];
+ [K in keyof T]: T[K] extends object
+  ? PropertyPathAndType<T[K]>
+  : { propertyName: K; inputValue: T[K] };
+}[keyof T];
 
 /*
  * Input in state and action only accepts type {@link Record<string, string>}. This is due to type inference. On reduce, even if one
  * uses the same input on state and action, the information on action edit propertySet will not be recognized as of the required type,
- * so it is circumvented by making them all of type string. 
- * String is is what is read from the input fields in html anyways, so the conversion is just done later when checking the value. 
+ * so it is circumvented by making them all of type string.
+ * String is is what is read from the input fields in html anyways, so the conversion is just done later when checking the value.
  */
 
 /**
  * Only includes the ones where you stay in the same screen, no done state
  * property error in editing is currnetly used to display the message coming from the API response, a bit crude and to see if is changed.
  */
-export type GeneralState<Input extends Record<string, string>, Data extends object> =  
-    { tag: 'editing'; error?: string; inputs: Input, data?: Data | undefined, validationErrors: ObjectToString<Input> }
-    | { tag: 'submitting'; inputs: Input, data?: Data | undefined };
+export type GeneralState<Input extends Record<string, string>, Data extends object> =
+ | {
+    tag: 'editing';
+    error?: string;
+    inputs: Input;
+    data?: Data | undefined;
+    validationErrors: ObjectToString<Input>;
+   }
+ | { tag: 'submitting'; inputs: Input; data?: Data | undefined };
 
 //type pP = GeneralState<typeof b, never>
 
@@ -39,12 +43,11 @@ export type GeneralState<Input extends Record<string, string>, Data extends obje
  * action of type error is for the property error in GeneralState, validationErrors is for validationErrors
  */
 export type GeneralAction<Input extends Record<string, string>, Data extends object> =
-    { type: 'edit'; propertySet: PropertyPathAndType<Input> }
-    | { type: 'submit' }
-    | { type: 'error'; message: string }
-    | { type: 'validationErrors'; errors: ObjectToString<Input>}
-    | { type: 'success', data: Data };
-
+ | { type: 'edit'; propertySet: PropertyPathAndType<Input> }
+ | { type: 'submit' }
+ | { type: 'error'; message: string }
+ | { type: 'validationErrors'; errors: ObjectToString<Input> }
+ | { type: 'success'; data: Data };
 
 // Attempted to save the  most basic reduce function, unfortunately Record<string, string> could be empty, meaning  edit action propertySet could be empty
 // I have not found a workaround to this issue
@@ -91,22 +94,22 @@ export function reduce<Input extends Record<string, string>, Data extends Record
 }
 */
 
-
 //Was unable to merge the state and action types types by indicating even though they are similar. Todo see if possible later
 /**
  * Includes extra state to indicate the ending.
  */
-export type QuickGeneralState<Input extends Record<string, string>> = //, InputWithoutSensitive extends Record<string, string> = Input> =  
-    { tag: 'editing'; error?: string; inputs: Input, validationErrors: ObjectToString<Input> }
-    | { tag: 'submitting'; inputs: Input }
-    | { tag: 'done' };
+export type QuickGeneralState<Input extends Record<string, string>> =
+ //, InputWithoutSensitive extends Record<string, string> = Input> =
+ | { tag: 'editing'; error?: string; inputs: Input; validationErrors: ObjectToString<Input> }
+ | { tag: 'submitting'; inputs: Input }
+ | { tag: 'done' };
 
 /**
  * Essencially the same as GeneralAction, but does not need Data.
  */
 export type QuickGeneralAction<Input extends Record<string, string>> =
-    | { type: 'edit'; propertySet: PropertyPathAndType<Input> }
-    | { type: 'submit' }
-    | { type: 'error'; message: string }
-    | { type: 'validationErrors'; errors: ObjectToString<Input> }
-    | { type: 'success' };
+ | { type: 'edit'; propertySet: PropertyPathAndType<Input> }
+ | { type: 'submit' }
+ | { type: 'error'; message: string }
+ | { type: 'validationErrors'; errors: ObjectToString<Input> }
+ | { type: 'success' };

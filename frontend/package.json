@@ -1,44 +1,55 @@
 {
-  "name": "frontend",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "prebuild": "typed-openapi ./app/api/openapi.yaml --output ./app/api/typed-openapi/schema.ts --runtime zod",
-    "json-schema": "node app/api/jsonSchemas7/script.ts",
-    "build": "react-router build",
-    "dev": "react-router dev",
-    "start": "react-router-serve ./build/server/index.js",
-    "typecheck": "react-router typegen && tsc"
-  },
-  "dependencies": {
-    "@react-router/node": "^8.5.0",
-    "@react-router/serve": "^8.5.0",
-    "@rjsf/core": "^7.0.0-beta.1",
-    "@rjsf/utils": "^7.0.0-beta.1",
-    "@rjsf/validator-ajv8": "^7.0.0-beta.1",
-    "ajv-i18n": "^4.2.0",
-    "isbot": "^5.1.36",
-    "js-cookie": "^3.0.8",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-paginate": "^8.3.0",
-    "react-router": "^8.5.0",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "typed-openapi": "^4.1.0",
-    "@react-router/dev": "^8.5.0",
-    "@tailwindcss/vite": "^4.2.2",
-    "@types/js-cookie": "^3.0.6",
-    "@types/node": "^22",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
-    "tailwindcss": "^4.2.2",
-    "typescript": "^5.9.3",
-    "vite": "^8.0.3",
-    "yaml": "^2.9.1"
-  },
-  "overrides": {
-    "oxfmt": "0.67.0"
-  }
+ "name": "frontend",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "prebuild": "typed-openapi ./app/api/openapi.yaml --output ./app/api/typed-openapi/schema.ts --runtime zod",
+  "json-schema": "node app/api/jsonSchemas7/script.ts",
+  "build": "react-router build",
+  "dev": "react-router dev",
+  "start": "react-router-serve ./build/server/index.js",
+  "typecheck": "react-router typegen && tsc",
+  "lint": "eslint .",
+  "lint:fix": "eslint --fix",
+  "format": "prettier --write ."
+ },
+ "dependencies": {
+  "@react-router/node": "^8.5.0",
+  "@react-router/serve": "^8.5.0",
+  "@rjsf/core": "^7.0.0-beta.1",
+  "@rjsf/utils": "^7.0.0-beta.1",
+  "@rjsf/validator-ajv8": "^7.0.0-beta.1",
+  "ajv-i18n": "^4.2.0",
+  "isbot": "^5.1.36",
+  "js-cookie": "^3.0.8",
+  "react": "^19.2.8",
+  "react-dom": "^19.2.8",
+  "react-paginate": "^8.3.0",
+  "react-router": "^8.5.0",
+  "zod": "^4.6.7"
+ },
+ "devDependencies": {
+  "@react-router/dev": "^8.5.0",
+  "@tailwindcss/vite": "^4.2.2",
+  "@types/js-cookie": "^3.0.6",
+  "@types/node": "^22",
+  "@types/react": "^19.2.18",
+  "@types/react-dom": "^19.2.7",
+  "@typescript-eslint/eslint-plugin": "^8.77.0",
+  "@typescript-eslint/parser": "^8.77.0",
+  "eslint": "^9.39.5",
+  "eslint-config-prettier": "^10.2.0",
+  "eslint-plugin-import": "^2.32.0",
+  "eslint-plugin-prettier": "^5.5.7",
+  "prettier": "^3.10.3",
+  "tailwindcss": "^4.2.2",
+  "typed-openapi": "^4.1.0",
+  "typescript": "^5.9.3",
+  "typescript-eslint": "^8.77.0",
+  "vite": "^8.0.3",
+  "yaml": "^2.9.1"
+ },
+ "overrides": {
+  "oxfmt": "0.67.0"
+ }
 }

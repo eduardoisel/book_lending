@@ -1,24 +1,25 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+ --font-sans:
+  'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+  'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 html,
 body {
-  @apply bg-white dark:bg-gray-950;
+ @apply bg-white dark:bg-gray-950;
 
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
-  }
+ @media (prefers-color-scheme: dark) {
+  color-scheme: dark;
+ }
 }
 
 .error-message {
-  color: red
+ color: red;
 }
 
 .rjsf-errors {
-  color: red;               /* Changes text color */
-  background-color: yellow; /* Changes background color */
+ color: red; /* Changes text color */
+ background-color: yellow; /* Changes background color */
 }
