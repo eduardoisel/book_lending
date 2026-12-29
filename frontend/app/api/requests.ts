@@ -1,16 +1,13 @@
-import {
- EndpointByMethod,
- RequestCreation,
- UserCreation,
- type EndpointParameters,
- type Fetcher,
- type Method,
- type RequestFormat,
- type SecurityRequirements,
+import type {
+ EndpointParameters,
+ Fetcher,
+ Method,
+ RequestFormat,
+ SecurityRequirements,
+ Schemas,
 } from './typed-openapi/schema';
 
 import { createApiClient } from './typed-openapi/schema';
-import type { Schemas } from './typed-openapi/schema.types';
 import Cookies from 'js-cookie';
 
 // https://github.com/astahmer/typed-openapi/blob/main/example/api-client-example.ts base example
@@ -66,7 +63,6 @@ const fetchMethod: Fetcher['fetch'] = (input: {
  */
 const api = createApiClient({ fetch: fetchMethod }, 'http://localhost:8080', { validate: 'input' });
 
-//TEndPoint["/users/ownedBy/{userId}/requests/{bookId}"]
 export async function zodgetBookRequests(userId: number, bookId: number, page?: number) {
  return await api.get('/users/ownedBy/{userId}/requests/{bookId}', {
   path: {
@@ -78,31 +74,23 @@ export async function zodgetBookRequests(userId: number, bookId: number, page?: 
  });
 }
 
-//RequestCreation; // TypeScript type for request creation
-//const temp: string = z.toJSONSchema(RequestCreation); // JSON Schema for request creation
-export async function zodpostBookRequest(requestCreation: RequestCreation) {
- //const requestCreation: RequestCreation = RequestCreation.parse({ isbn, ownerEmail, timeInDays });
-
+export async function zodpostBookRequest(requestCreation: Schemas.RequestCreation) {
  return await api.post('/books/request', {
   body: requestCreation,
  });
 }
 
-export const userCreationZod = EndpointByMethod['post']['/userAuth/createUser'];
 /**
- * {@link userCreationMethod}
  * @param userCreation
  * @returns
  */
-export function zodCreateUser(userCreation: UserCreation) {
+export function zodCreateUser(userCreation: Schemas.UserCreation) {
  return api.post('/userAuth/createUser', {
   body: userCreation, // {email, password, x, y}
  });
 }
 
-//export const getBookOwners = EndpointByMethod.get['/books/owners/{ISBN}'];
 /**
- * {@link EndpointByMethod.get get methods}, does not seem to be able to point to specific path
  * @param ISBN
  * @param page
  * @returns

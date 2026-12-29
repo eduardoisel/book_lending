@@ -1,387 +1,446 @@
-// @ts-nocheck
-import type * as __TypedOpenapi from './schema.types.js';
+export namespace Schemas {
+ // <Schemas>
+ export type IsbnSchema = string | string;
+ export type FieldError = Partial<{ field: string; message: string }>;
+ export type ValidationProblemDetail = {
+  type?: string;
+  title?: string;
+  status: number;
+  detail?: string;
+  instance?: string;
+  properties?: Record<string, unknown>;
+  validationIssues?: Array<FieldError>;
+ };
+ export type ProblemDetail = {
+  type?: string;
+  title?: string;
+  status: number;
+  detail?: string;
+  instance?: string;
+  properties?: Record<string, unknown>;
+ };
+ export type UserLogin = { email: string; password: string };
+ /**
+  * Information necessary to authenticate
+  */
+ export type LoginToken = {
+  /**
+   * the bearer token
+   */
+  token: string;
+ };
+ /**
+  * data class with information necessary to create user
+  */
+ export type UserCreation = {
+  /**
+   * email to be associated to user, cannot be in use for another account at the same time
+   */
+  email: string;
+  /**
+   * clear password to use on login
+   */
+  password: string;
+  /**
+   * x coordinate of user location
+   */
+  x: number;
+  /**
+   * y coordinate of user location
+   */
+  y: number;
+ };
+ /**
+  * Information about a book
+  */
+ export type BookDto = {
+  /**
+   * unique identifier for the book.
+   */
+  id: number;
+  /**
+   * book's ISBN 10.
+   */
+  isbn10?: string;
+  /**
+   * book's ISBN 13.
+   */
+  isbn13: string;
+  /**
+   * The book's title
+   */
+  title: string;
+  /**
+   * language the book is written on
+   */
+  language:
+   | 'English'
+   | 'Portuguese'
+   | 'Spanish'
+   | 'French'
+   | 'German'
+   | 'Russian'
+   | 'Japanese'
+   | 'Italian'
+   | 'Hebrew'
+   | 'Hungarian'
+   | 'Danish';
+ };
+ export type RequestCreation = {
+  /**
+   * book identifier, either 10 or 13 numbers. Should also respect checksum
+   */
+  isbn: string;
+  /**
+   * unique identifier of book's owner
+   */
+  ownerEmail: string;
+  /**
+   * Duration of request
+   */
+  timeInDays: number;
+ };
+ export type LendCreation = {
+  /**
+   * book identifier, either 10 or 13 numbers
+   */
+  isbn: string;
+  /**
+   * unique identifier of book's requester
+   */
+  receiverEmail: string;
+ };
+ /**
+  * Listed data, possibly not complete.
+  */
+ export type ListedDataBookDto = {
+  /**
+   * This slice of the data
+   */
+  data: Array<BookDto>;
+  /**
+   * has more data to retrieve
+   */
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  totalPages: number;
+ };
+ export type UserDto = {
+  /**
+   * unique identifier for the user
+   */
+  id: number;
+  /**
+   * user's email/username
+   */
+  email: string;
+  /**
+   * user's x coordinate
+   */
+  x: number;
+  /**
+   * user's y coordinate
+   */
+  y: number;
+ };
+ /**
+  * Information about requests of specific user's owned book
+  */
+ export type RequestsOfOwnership = {
+  requester: UserDto;
+  /**
+   * date request was first made
+   */
+  date: string;
+  /**
+   * duration of request in days
+   */
+  requestDuration: number;
+ };
+ /**
+  * Listed data, possibly not complete.
+  */
+ export type ListedDataRequestsOfOwnership = {
+  /**
+   * This slice of the data
+   */
+  data: Array<RequestsOfOwnership>;
+  /**
+   * has more data to retrieve
+   */
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  totalPages: number;
+ };
+ /**
+  * Listed data, possibly not complete.
+  */
+ export type ListedDataUserDto = {
+  /**
+   * This slice of the data
+   */
+  data: Array<UserDto>;
+  /**
+   * has more data to retrieve
+   */
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  totalPages: number;
+ };
 
-import { z } from 'zod';
+ // </Schemas>
+}
 
-// <Schemas>
-export type IsbnSchema = __TypedOpenapi.Schemas.IsbnSchema;
-export const IsbnSchema = z
- .union([
-  z.string().min(10).max(10).regex(new RegExp('^([0-9]{9})([0-9X]{1}$)')),
-  z.string().min(13).max(13).regex(new RegExp('^([0-9]{13})$')),
- ])
- .refine(
-  data =>
-   [
-    z.string().min(10).max(10).regex(new RegExp('^([0-9]{9})([0-9X]{1}$)')).safeParse(data).success,
-    z.string().min(13).max(13).regex(new RegExp('^([0-9]{13})$')).safeParse(data).success,
-   ].filter(Boolean).length === 1,
-  { message: 'oneOf' }
- );
+export namespace Endpoints {
+ // <Endpoints>
 
-export type FieldError = __TypedOpenapi.Schemas.FieldError;
-export const FieldError = z.strictObject({ field: z.string(), message: z.string() }).partial();
+ /**
+  * Add book identified by ISBN to list of owned books
+  */
+ export type post_AddBookOwned = {
+  method: 'POST';
+  path: '/users/owned/{ISBN}';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   path: { ISBN: Schemas.IsbnSchema };
+  };
+  responses: {
+   200: unknown;
+   400: Schemas.ProblemDetail;
+   401: Schemas.ProblemDetail;
+   404: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ /**
+  * Block blacklist email from the API
+  */
+ export type post_AddBlacklist = {
+  method: 'POST';
+  path: '/users/blacklist/{email}';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   path: { email: string };
+  };
+  responses: {
+   200: unknown;
+   401: Schemas.ProblemDetail;
+   403: Schemas.ProblemDetail;
+   404: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ export type post_Login = {
+  method: 'POST';
+  path: '/userAuth/login';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   body: Schemas.UserLogin;
+  };
+  responses: {
+   201: Schemas.LoginToken;
+   400: Schemas.ProblemDetail;
+   404: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ export type post_CreateUser = {
+  method: 'POST';
+  path: '/userAuth/createUser';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   body: Schemas.UserCreation;
+  };
+  responses: {
+   201: Schemas.LoginToken;
+   400: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ /**
+  * todo: to remove, service should check and add the book to the database by itself whenever specifically requested
+  *  Add a book to the system so it can be recognized, by giving an id and letting the server check if it exists
+  */
+ export type post_PostBook = {
+  method: 'POST';
+  path: '/books/{ISBN}';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   path: { ISBN: Schemas.IsbnSchema };
+  };
+  responses: {
+   201: Schemas.BookDto;
+   400: Schemas.ProblemDetail;
+   401: Schemas.ProblemDetail;
+   404: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ export type post_RequestBook = {
+  method: 'POST';
+  path: '/books/request';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   body: Schemas.RequestCreation;
+  };
+  responses: {
+   200: unknown;
+   400: Schemas.ProblemDetail;
+   401: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ export type post_LendBook = {
+  method: 'POST';
+  path: '/books/lend';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   body: Schemas.LendCreation;
+  };
+  responses: {
+   200: unknown;
+   401: Schemas.ProblemDetail;
+   404: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ /**
+  * Get list of books owned by a user
+  */
+ export type get_BooksOwned = {
+  method: 'GET';
+  path: '/users/ownedBy/{userId}';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   query?: Partial<{ page: number }>;
+   path: { userId: number };
+   header?: Partial<{ ETag: string }>;
+  };
+  responses: {
+   200: Schemas.ListedDataBookDto;
+   304: unknown;
+   404: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ /**
+  * Gets requests of book owned by user
+  */
+ export type get_BookRequests = {
+  method: 'GET';
+  path: '/users/ownedBy/{userId}/requests/{bookId}';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   query?: Partial<{ page: number }>;
+   path: { userId: number; bookId: number };
+   header?: Partial<{ ETag: string }>;
+  };
+  responses: {
+   200: Schemas.ListedDataRequestsOfOwnership;
+   304: unknown;
+   400: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ /**
+  * Get owners of a specific book
+  */
+ export type get_GetBookOwners = {
+  method: 'GET';
+  path: '/books/owners/{ISBN}';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   query?: Partial<{ page: number }>;
+   path: { ISBN: Schemas.IsbnSchema };
+   header?: Partial<{ ETag: string }>;
+  };
+  responses: {
+   200: Schemas.ListedDataUserDto;
+   304: unknown;
+   401: Schemas.ProblemDetail;
+   404: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ /**
+  * General list book search by segments
+  */
+ export type get_GetBooks = {
+  method: 'GET';
+  path: '/books/';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: {
+   query?: Partial<{ page: number }>;
 
-export type ValidationProblemDetail = __TypedOpenapi.Schemas.ValidationProblemDetail;
-export const ValidationProblemDetail = z.strictObject({
- type: z.url().optional(),
- title: z.string().optional(),
- status: z.number().int(),
- detail: z.string().optional(),
- instance: z.url().optional(),
- properties: z.record(z.string(), z.unknown()).optional(),
- validationIssues: z.array(FieldError).optional(),
-});
+   header?: Partial<{ ETag: string }>;
+  };
+  responses: {
+   200: Schemas.ListedDataBookDto;
+   304: unknown;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
+ export type delete_Logout = {
+  method: 'DELETE';
+  path: '/userAuth/logout';
+  requestFormat: 'json';
+  responseFormat: 'json';
+  parameters: never;
+  responses: {
+   200: unknown;
+   401: Schemas.ProblemDetail;
+   422: Schemas.ValidationProblemDetail;
+   500: Schemas.ProblemDetail;
+  };
+ };
 
-export type ProblemDetail = __TypedOpenapi.Schemas.ProblemDetail;
-export const ProblemDetail = z.strictObject({
- type: z.url().optional(),
- title: z.string().optional(),
- status: z.number().int(),
- detail: z.string().optional(),
- instance: z.url().optional(),
- properties: z.record(z.string(), z.unknown()).optional(),
-});
-
-export type UserLogin = __TypedOpenapi.Schemas.UserLogin;
-export const UserLogin = z.strictObject({ email: z.string(), password: z.string() });
-
-export type LoginToken = __TypedOpenapi.Schemas.LoginToken;
-export const LoginToken = z.strictObject({ token: z.string() });
-
-export type UserCreation = __TypedOpenapi.Schemas.UserCreation;
-export const UserCreation = z.strictObject({
- email: z.string(),
- password: z
-  .string()
-  .min(8)
-  .max(2147483647)
-  .regex(new RegExp('.*(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-z0-9A-Z]).*')),
- x: z.number().min(-180).max(180),
- y: z.number().min(-90).max(90),
-});
-
-export type BookDto = __TypedOpenapi.Schemas.BookDto;
-export const BookDto = z.strictObject({
- id: z.number().int(),
- isbn10: z.string().optional(),
- isbn13: z.string(),
- title: z.string(),
- language: z.enum([
-  'English',
-  'Portuguese',
-  'Spanish',
-  'French',
-  'German',
-  'Russian',
-  'Japanese',
-  'Italian',
-  'Hebrew',
-  'Hungarian',
-  'Danish',
- ]),
-});
-
-export type RequestCreation = __TypedOpenapi.Schemas.RequestCreation;
-export const RequestCreation = z.strictObject({
- isbn: z.string(),
- ownerEmail: z.string(),
- timeInDays: z.number().int().min(1),
-});
-
-export type LendCreation = __TypedOpenapi.Schemas.LendCreation;
-export const LendCreation = z.strictObject({ isbn: z.string(), receiverEmail: z.string().min(1) });
-
-export type ListedDataBookDto = __TypedOpenapi.Schemas.ListedDataBookDto;
-export const ListedDataBookDto = z.strictObject({
- data: z.array(BookDto),
- hasNextPage: z.boolean(),
- hasPreviousPage: z.boolean(),
- totalPages: z.number().int(),
-});
-
-export type UserDto = __TypedOpenapi.Schemas.UserDto;
-export const UserDto = z.strictObject({
- id: z.number().int(),
- email: z.string(),
- x: z.number(),
- y: z.number(),
-});
-
-export type RequestsOfOwnership = __TypedOpenapi.Schemas.RequestsOfOwnership;
-export const RequestsOfOwnership = z.strictObject({
- requester: UserDto,
- date: z.iso.datetime(),
- requestDuration: z.number().int().gt(0),
-});
-
-export type ListedDataRequestsOfOwnership = __TypedOpenapi.Schemas.ListedDataRequestsOfOwnership;
-export const ListedDataRequestsOfOwnership = z.strictObject({
- data: z.array(RequestsOfOwnership),
- hasNextPage: z.boolean(),
- hasPreviousPage: z.boolean(),
- totalPages: z.number().int(),
-});
-
-export type ListedDataUserDto = __TypedOpenapi.Schemas.ListedDataUserDto;
-export const ListedDataUserDto = z.strictObject({
- data: z.array(UserDto),
- hasNextPage: z.boolean(),
- hasPreviousPage: z.boolean(),
- totalPages: z.number().int(),
-});
-
-// </Schemas>
-
-// <Endpoints>
-export type post_AddBookOwned = __TypedOpenapi.Endpoints.post_AddBookOwned;
-export const post_AddBookOwned = {
- method: z.literal('POST'),
- path: z.literal('/users/owned/{ISBN}'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: { path: z.strictObject({ ISBN: IsbnSchema }) },
- responses: {
-  200: z.unknown(),
-  400: ProblemDetail,
-  401: ProblemDetail,
-  404: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type post_AddBlacklist = __TypedOpenapi.Endpoints.post_AddBlacklist;
-export const post_AddBlacklist = {
- method: z.literal('POST'),
- path: z.literal('/users/blacklist/{email}'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: { path: z.strictObject({ email: z.string() }) },
- responses: {
-  200: z.unknown(),
-  401: ProblemDetail,
-  403: ProblemDetail,
-  404: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type post_Login = __TypedOpenapi.Endpoints.post_Login;
-export const post_Login = {
- method: z.literal('POST'),
- path: z.literal('/userAuth/login'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: { body: UserLogin },
- responses: {
-  201: LoginToken,
-  400: ProblemDetail,
-  404: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type post_CreateUser = __TypedOpenapi.Endpoints.post_CreateUser;
-export const post_CreateUser = {
- method: z.literal('POST'),
- path: z.literal('/userAuth/createUser'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: { body: UserCreation },
- responses: {
-  201: LoginToken,
-  400: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type post_PostBook = __TypedOpenapi.Endpoints.post_PostBook;
-export const post_PostBook = {
- method: z.literal('POST'),
- path: z.literal('/books/{ISBN}'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: { path: z.strictObject({ ISBN: IsbnSchema }) },
- responses: {
-  201: BookDto,
-  400: ProblemDetail,
-  401: ProblemDetail,
-  404: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type post_RequestBook = __TypedOpenapi.Endpoints.post_RequestBook;
-export const post_RequestBook = {
- method: z.literal('POST'),
- path: z.literal('/books/request'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: { body: RequestCreation },
- responses: {
-  200: z.unknown(),
-  400: ProblemDetail,
-  401: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type post_LendBook = __TypedOpenapi.Endpoints.post_LendBook;
-export const post_LendBook = {
- method: z.literal('POST'),
- path: z.literal('/books/lend'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: { body: LendCreation },
- responses: {
-  200: z.unknown(),
-  401: ProblemDetail,
-  404: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type get_BooksOwned = __TypedOpenapi.Endpoints.get_BooksOwned;
-export const get_BooksOwned = {
- method: z.literal('GET'),
- path: z.literal('/users/ownedBy/{userId}'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: {
-  query: z
-   .strictObject({ page: z.coerce.number().int().default(0) })
-   .partial()
-   .optional(),
-  path: z.strictObject({ userId: z.coerce.number().int() }),
-  header: z.strictObject({ ETag: z.string() }).partial().optional(),
- },
- responses: {
-  200: ListedDataBookDto,
-  304: z.unknown(),
-  404: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type get_BookRequests = __TypedOpenapi.Endpoints.get_BookRequests;
-export const get_BookRequests = {
- method: z.literal('GET'),
- path: z.literal('/users/ownedBy/{userId}/requests/{bookId}'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: {
-  query: z
-   .strictObject({ page: z.coerce.number().int().default(0) })
-   .partial()
-   .optional(),
-  path: z.strictObject({ userId: z.coerce.number().int(), bookId: z.coerce.number().int() }),
-  header: z.strictObject({ ETag: z.string() }).partial().optional(),
- },
- responses: {
-  200: ListedDataRequestsOfOwnership,
-  304: z.unknown(),
-  400: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type get_GetBookOwners = __TypedOpenapi.Endpoints.get_GetBookOwners;
-export const get_GetBookOwners = {
- method: z.literal('GET'),
- path: z.literal('/books/owners/{ISBN}'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: {
-  query: z
-   .strictObject({ page: z.coerce.number().int().default(0) })
-   .partial()
-   .optional(),
-  path: z.strictObject({ ISBN: IsbnSchema }),
-  header: z.strictObject({ ETag: z.string() }).partial().optional(),
- },
- responses: {
-  200: ListedDataUserDto,
-  304: z.unknown(),
-  401: ProblemDetail,
-  404: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type get_GetBooks = __TypedOpenapi.Endpoints.get_GetBooks;
-export const get_GetBooks = {
- method: z.literal('GET'),
- path: z.literal('/books/'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: {
-  query: z
-   .strictObject({ page: z.coerce.number().int().default(0) })
-   .partial()
-   .optional(),
-  header: z.strictObject({ ETag: z.string() }).partial().optional(),
- },
- responses: {
-  200: ListedDataBookDto,
-  304: z.unknown(),
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-export type delete_Logout = __TypedOpenapi.Endpoints.delete_Logout;
-export const delete_Logout = {
- method: z.literal('DELETE'),
- path: z.literal('/userAuth/logout'),
- requestFormat: z.literal('json'),
- responseFormat: z.literal('json'),
- parameters: z.never(),
- responses: {
-  200: z.unknown(),
-  401: ProblemDetail,
-  422: ValidationProblemDetail,
-  500: ProblemDetail,
- },
-};
-
-// </Endpoints>
+ // </Endpoints>
+}
 
 // <EndpointByMethod>
-export const EndpointByMethod = {
+export type EndpointByMethod = {
  post: {
-  '/users/owned/{ISBN}': post_AddBookOwned,
-  '/users/blacklist/{email}': post_AddBlacklist,
-  '/userAuth/login': post_Login,
-  '/userAuth/createUser': post_CreateUser,
-  '/books/{ISBN}': post_PostBook,
-  '/books/request': post_RequestBook,
-  '/books/lend': post_LendBook,
- },
+  '/users/owned/{ISBN}': Endpoints.post_AddBookOwned;
+  '/users/blacklist/{email}': Endpoints.post_AddBlacklist;
+  '/userAuth/login': Endpoints.post_Login;
+  '/userAuth/createUser': Endpoints.post_CreateUser;
+  '/books/{ISBN}': Endpoints.post_PostBook;
+  '/books/request': Endpoints.post_RequestBook;
+  '/books/lend': Endpoints.post_LendBook;
+ };
  get: {
-  '/users/ownedBy/{userId}': get_BooksOwned,
-  '/users/ownedBy/{userId}/requests/{bookId}': get_BookRequests,
-  '/books/owners/{ISBN}': get_GetBookOwners,
-  '/books/': get_GetBooks,
- },
+  '/users/ownedBy/{userId}': Endpoints.get_BooksOwned;
+  '/users/ownedBy/{userId}/requests/{bookId}': Endpoints.get_BookRequests;
+  '/books/owners/{ISBN}': Endpoints.get_GetBookOwners;
+  '/books/': Endpoints.get_GetBooks;
+ };
  delete: {
-  '/userAuth/logout': delete_Logout,
- },
-} satisfies {
- [M in keyof __TypedOpenapi.EndpointByMethod]: {
-  [P in keyof __TypedOpenapi.EndpointByMethod[M]]: unknown;
+  '/userAuth/logout': Endpoints.delete_Logout;
  };
 };
-export type EndpointByMethod = __TypedOpenapi.EndpointByMethod;
+
 // </EndpointByMethod>
 
 // <EndpointByMethod.Shorthands>
@@ -475,9 +534,7 @@ export const endpointSecurityRequirements = {
   '/books/': [],
  },
 } as Partial<{
- [M in keyof EndpointByMethod]: Partial<{
-  [P in keyof EndpointByMethod[M]]: SecurityRequirements;
- }>;
+ [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: SecurityRequirements }>;
 }>;
 // </EndpointSecurityRequirements>
 
@@ -658,40 +715,8 @@ export type TypedApiResponse<TAllResponses = {}, THeaders = {}> = {
   : never;
 }[keyof TAllResponses];
 
-type __TypedOpenapiSchema<TOutput, TInput = TOutput> = {
- readonly __typedOpenapiOutput: TOutput;
- readonly __typedOpenapiInput: TInput;
-};
-type OptionalUndefinedKeys<T> = {
- [K in keyof T as undefined extends T[K] ? never : K]: T[K];
-} & {
- [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined>;
-};
-export type InferSchemaValue<T> = T extends
- string | number | boolean | bigint | symbol | null | undefined
- ? T
- : T extends __TypedOpenapiSchema<infer O>
-   ? O
-   : T extends z.ZodType
-     ? z.infer<T>
-     : T extends (...args: never[]) => unknown
-       ? T
-       : T extends object
-         ? { [K in keyof T]: InferSchemaValue<T[K]> }
-         : T;
-type InferSchemaInputRaw<T> = T extends
- string | number | boolean | bigint | symbol | null | undefined
- ? T
- : T extends __TypedOpenapiSchema<infer _O, infer I>
-   ? I
-   : T extends z.ZodType
-     ? z.input<T>
-     : T extends (...args: never[]) => unknown
-       ? T
-       : T extends object
-         ? { [K in keyof T]: InferSchemaInputRaw<T[K]> }
-         : T;
-type InferSchemaInput<T> = OptionalUndefinedKeys<InferSchemaInputRaw<T>>;
+export type InferSchemaValue<T> = T;
+type InferSchemaInput<T> = T;
 
 export type SafeApiResponse<TEndpoint> = TEndpoint extends { responses: infer TResponses }
  ? TResponses extends Record<string | number, unknown>
@@ -778,24 +803,6 @@ export class TypedStatusError<TData = unknown> extends Error {
 }
 // </TypedStatusError>
 
-// <ValidateHelpers>
-const defaultParse = (schema: unknown, value: unknown): unknown => {
- return (schema as { parse: (v: unknown) => unknown }).parse(value);
-};
-
-const runValidate = async (ctx: {
- side: 'input' | 'output';
- method: string;
- path: string;
- schema: unknown;
- value: unknown;
- onValidate?: OnValidate;
-}): Promise<unknown> => {
- if (ctx.onValidate) return ctx.onValidate(ctx);
- return defaultParse(ctx.schema, ctx.value);
-};
-// </ValidateHelpers>
-
 // <ApiClient>
 const isPlainObject = (value: unknown): value is Record<string, unknown> => {
  if (value === null || typeof value !== 'object') return false;
@@ -807,7 +814,7 @@ export class ApiClient {
  baseUrl: string = '';
  successStatusCodes = successStatusCodes;
  errorStatusCodes = errorStatusCodes;
- validate: ValidateSide = 'both';
+ validate: ValidateSide = 'none';
  onValidate?: OnValidate;
 
  constructor(
@@ -1359,7 +1366,6 @@ export class ApiClient {
    const withResponse = requestParams?.withResponse;
    const throwOnStatusError = requestParams?.throwOnStatusError ?? (withResponse ? false : true);
    let overrides = requestParams?.overrides;
-   const validateSide: ValidateSide = requestParams?.validate ?? this.validate;
 
    const parametersToSend: EndpointParameters = {};
    if (requestParams?.body !== undefined) parametersToSend.body = requestParams.body;
@@ -1367,30 +1373,6 @@ export class ApiClient {
    if (requestParams?.header !== undefined) parametersToSend.header = requestParams.header;
    if (requestParams?.path !== undefined) parametersToSend.path = requestParams.path;
    if (requestParams?.cookie !== undefined) parametersToSend.cookie = requestParams.cookie;
-
-   type RuntimeEndpoint = {
-    parameters?: Partial<Record<'body' | 'query' | 'header' | 'path' | 'cookie', unknown>>;
-    responses?: Record<string, unknown>;
-   };
-   const endpointSchema = EndpointByMethod[method][path] as RuntimeEndpoint;
-   const shouldValidateInput = validateSide === 'input' || validateSide === 'both';
-   if (shouldValidateInput && endpointSchema.parameters) {
-    const paramSchema = endpointSchema.parameters;
-    for (const key of ['body', 'query', 'header', 'path', 'cookie'] as const) {
-     const schema = paramSchema[key];
-     const value = parametersToSend[key];
-     if (schema !== undefined && value !== undefined) {
-      parametersToSend[key] = await runValidate({
-       side: 'input',
-       method: String(method),
-       path: String(path),
-       schema,
-       value,
-       ...(this.onValidate ? { onValidate: this.onValidate } : {}),
-      });
-     }
-    }
-   }
 
    const resolvedPath = (this.fetcher.decodePathParams ?? this.defaultDecodePathParams)(
     this.baseUrl + (path as string),
@@ -1423,33 +1405,11 @@ export class ApiClient {
     throwOnStatusError,
    });
    const responseFormat = endpointResponseFormats[method]?.[path] ?? 'json';
-   let data =
+   const data =
     responseFormat === 'sse'
      ? (response.body ?? null)
      : await (this.fetcher.parseResponseData ?? this.defaultParseResponseData)(response);
-   const shouldValidateOutput = validateSide === 'output' || validateSide === 'both';
-   if (
-    shouldValidateOutput &&
-    responseFormat !== 'sse' &&
-    (response.ok || !(errorStatusCodes as readonly number[]).includes(response.status)) &&
-    endpointSchema?.responses
-   ) {
-    const responseSchema =
-     endpointSchema.responses[String(response.status)] ??
-     endpointSchema.responses[String(Math.floor(response.status / 100)) + 'xx'] ??
-     endpointSchema.responses[String(Math.floor(response.status / 100)) + 'XX'] ??
-     endpointSchema.responses['default'];
-    if (responseSchema) {
-     data = await runValidate({
-      side: 'output',
-      method: String(method),
-      path: String(path),
-      schema: responseSchema,
-      value: data,
-      ...(this.onValidate ? { onValidate: this.onValidate } : {}),
-     });
-    }
-   }
+
    const typedResponse = Object.assign(response, {
     data: data,
     json: () => Promise.resolve(data),
